@@ -71,7 +71,10 @@ function pintarMapa() {
   const caja = document.getElementById("mapa");
   if (!caja) return;
 
-  if (state.gameState === "start" || !state.mapaVisible) {
+  // Mientras se pregunta por un mapa mudo este se esconde: lleva nombres de
+  // ciudades y chivaria donde esta mas de una provincia.
+  const preguntaDeMapa = activePlace && activePlace.tipo === "mapa";
+  if (state.gameState === "start" || !state.mapaVisible || preguntaDeMapa) {
     caja.classList.add("hidden");
     return;
   }

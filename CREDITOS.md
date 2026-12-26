@@ -185,6 +185,16 @@ ejecución desde [PokeAPI/sprites](https://github.com/PokeAPI/sprites).
 Pokémon es una marca de Nintendo, Creatures Inc. y GAME FREAK. Este juego es un
 proyecto familiar sin ánimo de lucro y no está asociado ni respaldado por ellos.
 
+## Los mapas de provincias y países
+
+- **Provincias de España**: [es-atlas](https://github.com/martgnz/es-atlas), derivado de los
+  datos del © Instituto Geográfico Nacional de España, con licencia
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han simplificado y las
+  Canarias se han movido a un recuadro.
+- **Países**: [world-atlas](https://github.com/topojson/world-atlas), con datos de
+  [Natural Earth](https://www.naturalearthdata.com/), de dominio público. Se han
+  simplificado y se han retocado algunas fronteras.
+
 ## La música
 
 No hay ningún fichero de audio. Las tres melodías (ciudad, combate y victoria) son

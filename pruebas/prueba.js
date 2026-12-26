@@ -10,7 +10,11 @@
   function ok(cond){ return cond ? "OK" : "*** MAL ***"; }
 
   function responderBien(pregunta) {
-    if (pregunta.tipo === "escribir") {
+    if (pregunta.tipo === "mapa") {
+      // Se toca de verdad la forma y luego el boton, como en el juego.
+      document.querySelector('[data-forma="' + pregunta.id + '"]').dispatchEvent(new MouseEvent("click", { bubbles:true }));
+      document.getElementById("comprobarMapaBtn").click();
+    } else if (pregunta.tipo === "escribir") {
       document.getElementById("respuestaEscrita").value = pregunta.resp;
       checkEscrito();
     } else {
@@ -55,6 +59,30 @@
     log("  ninguna repetida: " + ok(new Set(tema.map(function(x){ return x.q; })).size === tema.length));
     log("  ninguna lleva comillas dobles sueltas que rompan el HTML: " +
         ok(tema.every(function(x){ return (x.q + (x.exp||"")).indexOf('"') === -1; })));
+  }
+
+  // Juega n partidas de mapa mudo por el camino de los menus.
+  function juegaMapa(rotulo, entrar, n) {
+    let ganadas = 0, exc = 0, primera = "";
+    for (let k = 0; k < n; k++) {
+      try {
+        restartGame(); entrar(); partidaPerfecta();
+        if (state.gameState === "win") { ganadas++; closeModal(); }
+      } catch (e) { exc++; if (!primera) primera = e.message; }
+    }
+    log("[" + rotulo + "] " + n + " partidas: ganadas=" + ganadas + " excepciones=" + exc +
+        (primera ? " (" + primera + ")" : "") + " " + ok(ganadas === n && exc === 0));
+  }
+  function entraProvincias() {
+    document.getElementById("btnRepaso").click();
+    document.querySelector('[data-curso="6"]').click();
+    document.querySelector('[data-tema="0"]').click();
+  }
+  function entraZona(z) {
+    document.getElementById("btnRepaso").click();
+    document.querySelector('[data-curso="6"]').click();
+    document.querySelector('[data-tema="1"]').click();
+    document.querySelector('[data-zona="' + z + '"]').click();
   }
 
   function juegaTema(nombre, n) {
@@ -138,6 +166,45 @@
     juegaTema("Alemán: la casa y los muebles", 25);
     juegaTema("Alemán: los posesivos", 25);
     juegaTema("Science: Energy", 25);
+
+    // --- Los mapas mudos --------------------------------------------------------
+    const provincias = BANCO_REPASO["6"][TEMA_PROVINCIAS];
+    log("6º tiene dos temas: " + ok(temasDelCurso("6").join("|") === "Provincias de España|Países del mundo"));
+    const todos = BANCO_REPASO["6"][TEMA_PAISES];
+    log("Países del mundo: " + todos.length + " países, sin repetir " +
+        ok(new Set(todos.map(function(p){ return p.id; })).size === todos.length));
+    log("están las 50 provincias, sin repetir: " +
+        ok(provincias.length === 50 && new Set(provincias.map(function(p){ return p.id; })).size === 50));
+    [provincias].concat(ZONAS_MUNDO.map(function(z){ return PREGUNTAS_MUNDO[z.id]; })).forEach(function(lista){
+      const ids = lista.map(function(p){ return p.id; });
+      const sinDibujo = lista.filter(function(p){
+        const f = mudoForma(p.mapa, p.id), m = CONTORNOS[p.mapa];
+        return !f || f[2] < 0 || f[3] < 0 || f[2] > m.ancho || f[3] > m.alto;
+      }).map(function(p){ return p.nombre; });
+      log("mapa " + lista[0].mapa + ": " + lista.length + " sitios, todos dibujados y sin repetir " + sinDibujo.join(",") + " " +
+          ok(!sinDibujo.length && new Set(ids).size === ids.length));
+    });
+    restartGame(); entraProvincias(); openPlace(0);
+    log("el mapa con nombres se esconde al preguntar: " + ok(document.getElementById("mapa").classList.contains("hidden")));
+    toggleMapa(); toggleMapa();
+    log("y no se puede sacar con el botón: " + ok(document.getElementById("mapa").classList.contains("hidden")));
+    log("no se comprueba sin haber tocado: " + ok(document.getElementById("comprobarMapaBtn").disabled));
+    checkMapa();
+    log("ni llamándolo a mano: " + ok(document.getElementById("modal").classList.contains("hidden")));
+    const pedida = activePlace;
+    const chivato = document.getElementById("mudoLienzo").innerHTML;
+    log("el dibujo no chiva nombres: " + ok(provincias.every(function(p){ return chivato.indexOf(p.nombre) === -1; })));
+    const otra = provincias.filter(function(p){ return p.id !== pedida.id; })[0];
+    mudoElige(otra.id); mudoAmplia(1); checkMapa();
+    const mal = document.getElementById("mx");
+    log("al fallar dice qué se ha tocado y enseña dónde estaba: " +
+        ok(mal.textContent.indexOf(otra.nombre) > -1 && mal.textContent.indexOf(pedida.nombre) > -1 &&
+           mal.querySelectorAll(".mudo-buena").length === 1 && mal.querySelectorAll(".mudo-mala").length === 1));
+    log("y no da el monumento por resuelto: " + ok(!state.donePlaces["Madrid"].has(0)));
+    closeModal();
+    log("al volver reaparece el mapa de la ruta: " + ok(!document.getElementById("mapa").classList.contains("hidden")));
+    juegaMapa("Provincias", entraProvincias, 15);
+    ZONAS_MUNDO.forEach(function(z){ juegaMapa("Países: " + z.nombre, function(){ entraZona(z.id); }, 8); });
 
     // --- Lo de siempre no se ha roto -------------------------------------------
     let ganadasC = 0, excC = 0;

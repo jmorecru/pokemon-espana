@@ -30,12 +30,16 @@
 const CURSOS = [
   { id:"1", nombre:"1º de Primaria" },
   { id:"3", nombre:"3º de Primaria" },
-  { id:"5", nombre:"5º de Primaria" }
+  { id:"5", nombre:"5º de Primaria" },
+  { id:"6", nombre:"6º de Primaria" }
 ];
 
 const BANCO_REPASO = {
   "1": {},
   "3": {},
+  // Las provincias de Espana y los paises del mundo, que se pinchan en un mapa.
+  // Las preguntas se montan solas en data/mapas-mudos.js a partir de las listas.
+  "6": {},
 
   "5": {
     // Alemán, unidad 7 (Mein Haus, meine Stadt). Salido de tres páginas de
@@ -806,7 +810,9 @@ function nombreCurso(cursoId) {
   return c ? c.nombre : cursoId;
 }
 
+// En los paises del mundo se elige ademas una zona del mapa.
 function preguntasDelTema() {
+  if (state.zona) return PREGUNTAS_MUNDO[state.zona] || [];
   const curso = BANCO_REPASO[state.curso];
   if (!curso) return [];
   return curso[state.tema] || [];

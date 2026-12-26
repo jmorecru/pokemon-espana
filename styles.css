@@ -485,3 +485,43 @@ button:active{transform:scale(.98)}
   color:#64748b;
   margin:-2px 2px 0;
 }
+
+/* ---- Los mapas mudos ---- */
+.mudo-caja{
+  overflow:auto;
+  border:2.5px solid var(--blue);
+  border-radius:11px;
+  background:#cfe8fb;
+}
+.mudo-svg{display:block;width:100%;height:auto;background:#cfe8fb}
+.mudo-forma{
+  fill:#fff6cf;
+  stroke:#5b6b8c;
+  stroke-width:1.1;
+  vector-effect:non-scaling-stroke;
+  stroke-linejoin:round;
+  cursor:pointer;
+}
+.mudo-gris,.mudo-fondo{
+  fill:#d9dde3;
+  stroke:#b4bcc8;
+  stroke-width:.8;
+  vector-effect:non-scaling-stroke;
+}
+.mudo-recuadro{fill:#cfe8fb;stroke:#5b6b8c;stroke-width:2;stroke-dasharray:8 6}
+.mudo-elegida{fill:#ff9f1c;stroke:var(--dark);stroke-width:2}
+.mudo-mala{fill:#e53e3e}
+.mudo-buena{fill:#2d8a4e}
+.mudo-aro{fill:none;stroke:#2d8a4e;stroke-width:3;vector-effect:non-scaling-stroke}
+.mudo-barra{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:800;color:#4a5568}
+.mudo-correccion{
+  margin-top:10px;
+  border:2px solid #cbd5e1;
+  border-radius:9px;
+  overflow:hidden;
+}
+/* Los mapas altos, como el de America del Sur, se limitan por el alto para que
+   el boton de continuar no se salga de la pantalla del movil. */
+.mudo-correccion .mudo-svg{max-height:38vh}
+.mc{max-height:94vh;overflow-y:auto}
+button:disabled{opacity:.5;cursor:default}

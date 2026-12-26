@@ -98,7 +98,8 @@ const state = {
   mapaVisible: true,
   modo: "clasico",
   curso: null,
-  tema: null
+  tema: null,
+  zona: null
 };
 
 let activePlace = null;
@@ -542,9 +543,11 @@ function openPlace(i) {
     '<div class="poke-badge">⚡ ' + pokeName + '</div>'
   );
   html += '<div class="stext">¡En el monumento <strong>' + pl.name + '</strong> divisáis movimiento!<br>¡Ha aparecido un <strong>' + pokeName + '</strong> salvaje! Demostrad vuestra sabiduría:</div>';
-  html += '<div class="stext" style="background:#e6f0ff;border-color:var(--yellow)">❓ ' + pl.q + '</div>';
+  html += '<div class="stext"' + (pl.tipo === "mapa" ? ' id="mudoPregunta"' : '') + ' style="background:#e6f0ff;border-color:var(--yellow)">❓ ' + pl.q + '</div>';
   html += '<div class="opts">';
-  if (pl.tipo === "escribir") {
+  if (pl.tipo === "mapa") {
+    html += mudoHtml(pl);
+  } else if (pl.tipo === "escribir") {
     // La letra de 16 px no es capricho: por debajo de eso, iOS amplia la
     // pagina de golpe al tocar el campo y se descoloca todo.
     // El lang marca en que idioma se espera la respuesta. No cambia el teclado
@@ -566,6 +569,8 @@ function openPlace(i) {
   html += '</div>';
 
   scr.innerHTML = html;
+  pintarMapa();
+  if (pl.tipo === "mapa") mudoPrepara();
 
   scr.querySelectorAll("[data-answer]").forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -588,10 +593,11 @@ function openPlace(i) {
 }
 
 function checkAns(idx) {
-  // Las de escribir se resuelven por checkEscrito. Sin esta guarda,
+  // Las de escribir se resuelven por checkEscrito y las de mapa por checkMapa.
+  // Sin esta guarda,
   // checkAns(undefined) compararia undefined con el ans inexistente y daria
   // la respuesta por buena sin haber tecleado nada.
-  if (!activePlace || activePlace.tipo === "escribir") return;
+  if (!activePlace || activePlace.tipo !== "test") return;
   resolverRespuesta(idx === activePlace.ans);
 }
 
@@ -662,11 +668,16 @@ function resolverRespuesta(acertada, escrito) {
     // pregunta trae explicacion, tambien el por que. El castigo no es una multa
     // aparte: es que el monumento se queda sin resolver y volver a entrar
     // cuesta otra investigacion entera.
-    const buena = (activePlace.tipo === "escribir")
-      ? activePlace.resp
-      : activePlace.opts[activePlace.ans];
-    let fallo = "Esa no era. La respuesta correcta es <strong>" + buena + "</strong>.";
-    if (activePlace.exp) fallo += "<br><br>💡 " + activePlace.exp;
+    let fallo;
+    if (activePlace.tipo === "mapa") {
+      fallo = mudoCorreccion(activePlace);
+    } else {
+      const buena = (activePlace.tipo === "escribir")
+        ? activePlace.resp
+        : activePlace.opts[activePlace.ans];
+      fallo = "Esa no era. La respuesta correcta es <strong>" + buena + "</strong>.";
+    }
+    if (activePlace.exp) fallo += (activePlace.tipo === "mapa" ? "<br>" : "<br><br>") + "💡 " + activePlace.exp;
     fallo += "<br><br>El Pokémon se ha escapado sin soltar la pista. Podéis volver a investigar este monumento, pero os costará otras <strong>" + TIEMPO.investigar + " horas</strong>.";
     mx.innerHTML = fallo;
   }
@@ -711,6 +722,9 @@ function showGameOver() {
 
 function showWin() {
   playTrack("legend", false);
+  activePlace = null;
+  activePI = null;
+  pintarMapa();
 
   const scr = document.getElementById("screen");
   const routeStr = state.secretRoute.map(function(c){
@@ -756,6 +770,19 @@ function prepararPregunta(pregunta, nombreLugar) {
   // escribir, en la que hay que teclear la respuesta. La segunda se usa sobre
   // todo en los temas de idiomas, donde reconocer la palabra en una lista es
   // mucho mas facil que saber escribirla.
+  // La tercera clase es la de mapa: se responde tocando un sitio.
+  if (pregunta.tipo === "mapa") {
+    return {
+      name: nombreLugar,
+      tipo: "mapa",
+      q: pregunta.q,
+      mapa: pregunta.mapa,
+      id: pregunta.id,
+      nombre: pregunta.nombre,
+      exp: pregunta.exp || ""
+    };
+  }
+
   if (pregunta.tipo === "escribir") {
     return {
       name: nombreLugar,
@@ -855,6 +882,7 @@ function startGame() {
     state.modo = "clasico";
     state.curso = null;
     state.tema = null;
+    state.zona = null;
   }
 
   state.secretRoute = generateRoute();
@@ -913,6 +941,7 @@ function restartGame() {
   state.modo = "clasico";
   state.curso = null;
   state.tema = null;
+  state.zona = null;
   actualizarBadgeModo();
 
   renderMenuInicio();
@@ -945,9 +974,39 @@ function renderMenuInicio() {
     state.modo = "clasico";
     state.curso = null;
     state.tema = null;
+    state.zona = null;
     startGame();
   });
   document.getElementById("btnRepaso").addEventListener("click", renderSeleccionCurso);
+}
+
+// Pantalla 4, solo para los paises del mundo: que parte del mapa.
+function renderSeleccionZona(cursoId) {
+  const scr = document.getElementById("screen");
+  let html = '';
+  html += '<div style="padding:8px">';
+  html += '<div class="tcard">🌍 <strong>Países del mundo.</strong> En cada monumento os preguntarán por un país y habrá que pincharlo en el mapa. ¿Qué parte del mundo queréis?</div>';
+  html += '<div class="opts">';
+  ZONAS_MUNDO.forEach(function(z){
+    html += '<button class="abtn" data-zona="' + z.id + '">' + z.emoji + ' ' + z.nombre + ' · ' + PREGUNTAS_MUNDO[z.id].length + ' países</button>';
+  });
+  html += '</div>';
+  html += '<button class="tbtn" id="btnVolver" style="margin-top:8px">⬅️ Volver</button>';
+  html += '</div>';
+  scr.innerHTML = html;
+
+  scr.querySelectorAll("[data-zona]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.modo = "repaso";
+      state.curso = cursoId;
+      state.tema = TEMA_PAISES;
+      state.zona = btn.getAttribute("data-zona");
+      startGame();
+    });
+  });
+  document.getElementById("btnVolver").addEventListener("click", function(){
+    renderSeleccionTema(cursoId);
+  });
 }
 
 // Pantalla 2: de que curso.
@@ -999,9 +1058,12 @@ function renderSeleccionTema(cursoId) {
 
   scr.querySelectorAll("[data-tema]").forEach(function(btn){
     btn.addEventListener("click", function(){
+      const tema = temas[Number(btn.getAttribute("data-tema"))];
+      if (tema === TEMA_PAISES) { renderSeleccionZona(cursoId); return; }
       state.modo = "repaso";
       state.curso = cursoId;
-      state.tema = temas[Number(btn.getAttribute("data-tema"))];
+      state.tema = tema;
+      state.zona = null;
       startGame();
     });
   });
@@ -1011,7 +1073,8 @@ function renderSeleccionTema(cursoId) {
 function actualizarBadgeModo() {
   const badge = document.getElementById("modo-badge");
   if (state.modo === "repaso" && state.tema) {
-    badge.textContent = "📚 " + nombreCurso(state.curso) + " · " + state.tema;
+    const zona = ZONAS_MUNDO.filter(function(z){ return z.id === state.zona; })[0];
+    badge.textContent = "📚 " + nombreCurso(state.curso) + " · " + state.tema + (zona ? " · " + zona.nombre : "");
     badge.classList.remove("hidden");
   } else {
     badge.textContent = "";

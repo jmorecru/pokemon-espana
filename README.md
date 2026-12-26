@@ -16,24 +16,32 @@ Al entrar se elige a qué se juega:
 
 - **Modo clásico** — las preguntas son sobre los monumentos de cada ciudad.
 - **Modo repaso** — la misma aventura, con las mismas ciudades y las mismas pistas, pero
-  las preguntas salen del temario del colegio. Se elige curso (1º, 3º o 5º) y después el
+  las preguntas salen del temario del colegio. Se elige curso (1º, 3º, 5º o 6º) y después el
   tema, y toda la partida sale de ahí. El monumento pasa a ser solo el escenario.
 
 Los temas se cargan en la constante `BANCO_REPASO` de `data/repaso.js`, que lleva encima un
-comentario con el formato y un ejemplo. Van tres, todos de 5º de Primaria:
+comentario con el formato y un ejemplo. Van cinco, tres de 5º de Primaria y dos de 6º:
 
 | Tema | Preguntas | Idioma |
 | --- | --- | --- |
 | Alemán: la casa y los muebles | 93 (26 de escribir) | Preguntas en español |
 | Alemán: los posesivos | 50 (11 de escribir) | Preguntas en español |
 | Science: Energy | 71, todas de test | **En inglés**: la asignatura se da en inglés |
+| 6º · Provincias de España | 50, pinchando en el mapa | En español |
+| 6º · Países del mundo | 141, pinchando en el mapa | En español |
 
-Las preguntas pueden ser de dos clases:
+Las preguntas pueden ser de tres clases:
 
 - **De test**, con tres opciones que el juego baraja.
 - **De escribir**, en las que hay que teclear la respuesta. Para un idioma cambian mucho
   la cosa: reconocer una palabra entre tres es fácil, saber escribirla no. Se usan también
   para completar frases, como en los ejercicios del libro.
+- **De mapa**, en las que hay que pinchar el sitio en un mapa mudo. Se toca y luego se
+  comprueba, para que un dedo torcido no cueste tres horas, y el mapa se puede ampliar. Al
+  fallar se ve en rojo lo que se ha tocado y en verde dónde estaba.
+
+En los países se elige además el mundo entero —solo los 49 más conocidos— o un continente.
+Lo que sale en gris no se pregunta ni se puede tocar.
 
 En las de escribir se acepta lo que un teclado español puede teclear: vale *Kueche* o
 *Kuche* por *Küche*, y *gross* por *groß*, porque la ß no está en el teclado y la diéresis
@@ -112,8 +120,11 @@ la pantalla de victoria si la ruta pasó por allí.
   | `data/pistas.js` | Las 72 pistas, 6 por cada ciudad de destino |
   | `data/mapa.js` | La silueta de la península y la frontera con Portugal |
   | `data/repaso.js` | El temario del colegio, por curso y tema |
+  | `data/mapas-mudos.js` | Las provincias y los países que se preguntan, con su comunidad o capital |
+  | `data/contornos.js` | Los dibujos de esos mapas; lo genera `herramientas/generar_contornos.py` |
   | `data/pokemon.js` | Los legendarios y el catálogo de Pokémon |
   | `js/mapa.js` | Dibuja el mapa y coloca las ciudades por coordenadas |
+  | `js/mapas-mudos.js` | El mapa en el que se pincha: elegir, ampliar y corregir |
   | `js/musica.js` | La afinación, las tres melodías y el sintetizador |
   | `js/juego.js` | El reloj, la ruta, las pantallas y el reparto de preguntas |
   | `styles.css` | Todo el aspecto |
@@ -138,7 +149,7 @@ Sigue necesitando conexión para cargar: no hay service worker todavía.
 
 ## Saber si estás viendo la última versión
 
-Debajo del título salen la versión y su fecha, con el formato `v8.7 · 2026-10-13`. Si no
+Debajo del título salen la versión y su fecha, con el formato `v8.8 · 2026-12-26`. Si no
 coincide con lo último que se publicó, el móvil está tirando de caché — pasa sobre todo
 con el atajo de la pantalla de inicio en iOS, que se queda con los archivos pegados.
 

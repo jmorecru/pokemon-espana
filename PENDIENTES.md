@@ -1,6 +1,6 @@
 # Temas pendientes
 
-Última revisión: **13 de octubre de 2026**. Versión publicada: **8.7**.
+Última revisión: **26 de diciembre de 2026**. Versión publicada: **8.8**.
 
 > **Al desplegar, subir la versión.** Hay que tocar dos sitios y es adrede: `VERSION` y
 > `VERSION_FECHA` en [js/version.js](js/version.js), que es lo que se ve en pantalla, y el
@@ -155,6 +155,22 @@ si la pregunta trae explicación, la muestra con una bombilla. Falta el texto.
 ---
 
 ## ✅ Ya arreglado y verificado
+
+### Los mapas de 6º: provincias y países
+
+Dos temas en los que se pincha en un mapa mudo. Lo que conviene saber:
+
+- **Tocar y comprobar son dos pasos**, a propósito: fallar cuesta 3 horas y en el móvil es
+  fácil darle al de al lado.
+- **Mientras se pregunta se esconde el mapa de la ruta**, que lleva nombres de ciudades y
+  chivaría la respuesta. Por lo mismo el dibujo no lleva ningún nombre dentro.
+- **Los países diminutos y los territorios en disputa salen en gris** y no se preguntan
+  (Luxemburgo, Kosovo, Sáhara Occidental, Israel y Palestina, Taiwán…). La lista está en
+  `data/mapas-mudos.js`.
+- Hay pruebas de todo en `pruebas/prueba.js`, incluida que cada sitio tenga su dibujo.
+
+- [ ] **Probarlo con el dedo en un móvil de verdad**: comprobar que Guipúzcoa, Álava o
+      Eslovenia se aciertan bien y que el mapa ampliado se arrastra.
 
 ### El archivo único, troceado
 
